@@ -1,3 +1,27 @@
+# Output
 coverage.txt
+coverage.out
+testOutput/
+bin/
+dist/
+
+# Go
 vendor/*
 !vendor/modules.txt
+*.exe
+*.test
+*.prof
+go.work
+go.work.sum
+
+# IDEs
+.vscode/
+.idea/
+.serena/
+.claude/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

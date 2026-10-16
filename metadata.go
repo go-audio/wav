@@ -3,6 +3,10 @@ package wav
 // Metadata represents optional metadata added to the wav file.
 type Metadata struct {
 	SamplerInfo *SamplerInfo
+	// BroadcastExtension stores BWF bext metadata.
+	BroadcastExtension *BroadcastExtension
+	// Cart stores cart chunk metadata used in radio automation workflows.
+	Cart *Cart
 	// Artist of the original subject of the file. For example, Michaelangelo.
 	Artist string
 	// Comments provides general comments about the file or the subject of the
@@ -50,6 +54,75 @@ type Metadata struct {
 	TrackNbr string
 	// CuePoints is a list of cue points in the wav file.
 	CuePoints []*CuePoint
+	// AssociatedData stores labels, notes and region lengths from LIST/adtl.
+	AssociatedData *AssociatedData
+}
+
+// AssociatedData represents a LIST/adtl associated-data list. Cue references
+// are preserved even when this list precedes cue points in the file.
+type AssociatedData struct {
+	Labels  []CueLabel
+	Notes   []CueLabel
+	Regions []CueRegion
+	// UnknownSubchunks preserves unrecognized adtl records in encounter order.
+	UnknownSubchunks []RawChunk
+}
+
+// CueLabel is a labl or note record. Text excludes the terminating NUL byte.
+type CueLabel struct {
+	CuePointID uint32
+	Text       string
+}
+
+// CueRegion is an ltxt record describing a sample-frame length at its cue.
+// PurposeID and locale/code-page fields are retained without interpretation.
+type CueRegion struct {
+	CuePointID   uint32
+	SampleLength uint32
+	PurposeID    [4]byte
+	Country      uint16
+	Language     uint16
+	Dialect      uint16
+	CodePage     uint16
+	Text         string
+}
+
+// BroadcastExtension represents metadata stored in the BWF bext chunk.
+type BroadcastExtension struct {
+	Description         string
+	Originator          string
+	OriginatorReference string
+	OriginationDate     string
+	OriginationTime     string
+	TimeReference       uint64
+	Version             uint16
+	UMID                [64]byte
+	Reserved            []byte
+	CodingHistory       string
+}
+
+// Cart represents practical fields from the cart chunk.
+type Cart struct {
+	Version            string
+	Title              string
+	Artist             string
+	CutID              string
+	ClientID           string
+	Category           string
+	Classification     string
+	OutCue             string
+	StartDate          string
+	StartTime          string
+	EndDate            string
+	EndTime            string
+	ProducerAppID      string
+	ProducerAppVersion string
+	UserDef            string
+	LevelReference     int32
+	PostTimer          [8]uint32
+	Reserved           []byte
+	URL                string
+	TagText            string
 }
 
 // SamplerInfo is extra metadata pertinent to a sampler type usage.
@@ -108,7 +181,7 @@ type SamplerInfo struct {
 	Loops []*SampleLoop
 }
 
-// SampleLoop indicates a loop and its properties within the audio file
+// SampleLoop indicates a loop and its properties within the audio file.
 type SampleLoop struct {
 	// CuePointID - The Cue Point ID specifies the unique ID that corresponds to one of the
 	// defined cue points in the cue point list. Furthermore, this ID
